@@ -1,7 +1,6 @@
 mpmath==1.3.0
-networkx==3.6
-numpy==2.3.5
-parse==1.20.2
-PuLP==3.3.0
-scipy==1.16.3
+networkx==3.7
+numpy==2.5.5
+parse==1.22.4
+scipy==1.18.1
 sympy==1.14.0
