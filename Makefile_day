@@ -1,0 +1,84 @@
+YEAR = 2026
+
+tryhard: wait all
+go: all
+all: input level pre edit
+
+s: solve
+t: looptest
+l: loop
+2: edit2
+t2: looptest2
+l2: loop2
+
+edit: test.txt
+	touch -a solve.py test.txt
+	vim -p solve.py test.txt pre.txt input.txt lib.py
+
+edit2: solve2.py test2.txt
+	vim -p solve2.py test2.txt pre.txt input.txt lib.py
+
+loop:
+	ls *.py *.txt | entr -rcs "make -s solve"
+
+loop2:
+	ls *.py *.txt | entr -rcs "make -s solve2"
+
+looptest1:
+	ls *.py *.txt | entr -rcs "make -s solvetest1"
+
+looptest2:
+	ls *.py *.txt | entr -rcs "make -s solvetest2"
+
+looptest:
+	ls *.py *.txt | entr -rcs "make -s solvetest"
+
+solve: solve1 solve2
+solve1:
+	python3 solve.py < input.txt
+	@echo "(.. p1)"
+solve2:
+	python3 solve2.py < input.txt
+	@echo "(.. p2)"
+
+test: solvetest
+test1: solvetest1
+test2: solvetest2
+
+solvetest: solvetest1 solvetest2
+solvetest1:
+	python3 solve.py < test.txt
+	@echo "(.. p1 test)"
+
+solvetest2:
+	python3 solve2.py < test2.txt
+	@echo "(.. p2 test)"
+
+input: input.txt
+input.txt:
+	curl 'https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))/input' \
+	  -H 'cookie: session=$(shell cat ../cookie)' > input.txt
+
+pre: pre.txt
+pre.txt: level.html
+	htmlq -t -f level.html pre > pre.txt
+
+level: level.html
+level.html:
+	curl "https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))" \
+	  -H 'cookie: session=$(shell cat ../cookie)' > level.html
+
+solve2.py:
+	cp solve.py solve2.py
+
+test.txt: pre.txt
+	sed -e :a -e '/^\n*$$/{$$d;N;ba' -e '}' <pre.txt >test.txt
+
+test2.txt:
+	cp test.txt test2.txt
+
+span: level.html
+	htmlq -f level.html span[title]
+
+wait:
+	snooze -H2
