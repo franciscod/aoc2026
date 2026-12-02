@@ -1,0 +1,12 @@
+session_name: aoc2
+windows:
+- window_name: all
+  layout: main-vertical
+  options:
+    main-pane-width: 90
+  shell_command_before:
+    - . ../venv/bin/activate
+  panes:
+    - make edit2
+    - make looptest2
+    - make loop2

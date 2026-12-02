@@ -1,16 +1,11 @@
 YEAR = 2026
 
-tryhard: wait all
-go: all
-all: input level pre edit
+default: solve
+1: wait all1
+all1: input level pre tm1
+2: tm2
 
-s: solve
-t: looptest
-l: loop
-2: edit2
-t2: looptest2
-l2: loop2
-
+edit1: edit
 edit: test.txt
 	touch -a solve.py test.txt
 	vim -p solve.py test.txt pre.txt input.txt lib.py
@@ -18,6 +13,7 @@ edit: test.txt
 edit2: solve2.py test2.txt
 	vim -p solve2.py test2.txt pre.txt input.txt lib.py
 
+loop1: loop
 loop:
 	ls *.py *.txt | entr -rcs "make -s solve"
 
@@ -82,3 +78,9 @@ span: level.html
 
 wait:
 	snooze -H2
+
+tm1:
+	tmuxp load ../tm1.yaml
+
+tm2:
+	tmuxp load ../tm2.yaml
