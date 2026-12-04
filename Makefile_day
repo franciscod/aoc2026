@@ -11,7 +11,7 @@ edit: test.txt
 	vim -p solve.py test.txt pre.txt input.txt lib.py
 
 edit2: solve2.py test2.txt
-	vim -p solve2.py test2.txt pre.txt input.txt lib.py
+	vim -p solve2.py test2.txt pre2.txt input.txt lib.py
 
 loop1: loop
 loop:
@@ -59,10 +59,19 @@ pre: pre.txt
 pre.txt: level.html
 	htmlq -t -f level.html pre > pre.txt
 
+pre2: pre2.txt
+pre2.txt: level2.html
+	htmlq -t -f level2.html pre > pre2.txt
+
 level: level.html
 level.html:
 	curl "https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))" \
 	  -H 'cookie: session=$(shell cat ../cookie)' > level.html
+
+level2: level2.html
+level2.html:
+	curl "https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))" \
+	  -H 'cookie: session=$(shell cat ../cookie)' > level2.html
 
 solve2.py:
 	cp solve.py solve2.py
@@ -70,8 +79,9 @@ solve2.py:
 test.txt: pre.txt
 	sed -e :a -e '/^\n*$$/{$$d;N;ba' -e '}' <pre.txt >test.txt
 
-test2.txt:
+test2.txt: pre2.txt
 	cp test.txt test2.txt
+	sed -e :a -e '/^\n*$$/{$$d;N;ba' -e '}' <pre2.txt >>test2.txt
 
 span: level.html
 	htmlq -f level.html span[title]
