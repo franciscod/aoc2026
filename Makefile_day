@@ -1,4 +1,7 @@
 YEAR = 2026
+DAY = $(shell basename $(CURDIR))
+URL = https://adventofcode.com/$(YEAR)/day/$(DAY)
+COOKIE = $(shell cat ../cookie)
 
 default: solve
 1: wait all1
@@ -52,8 +55,8 @@ solvetest2:
 
 input: input.txt
 input.txt:
-	curl 'https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))/input' \
-	  -H 'cookie: session=$(shell cat ../cookie)' > input.txt
+	curl '$(URL)/input' \
+	  -H 'cookie: session=$(COOKIE)' > input.txt
 
 pre: pre.txt
 pre.txt: level.html
@@ -65,13 +68,13 @@ pre2.txt: level2.html
 
 level: level.html
 level.html:
-	curl "https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))" \
-	  -H 'cookie: session=$(shell cat ../cookie)' > level.html
+	curl "$(URL)" \
+	  -H 'cookie: session=$(COOKIE)' > level.html
 
 level2: level2.html
 level2.html:
-	curl "https://adventofcode.com/$(YEAR)/day/$(shell basename $(CURDIR))" \
-	  -H 'cookie: session=$(shell cat ../cookie)' > level2.html
+	curl "$(URL)" \
+	  -H 'cookie: session=$(COOKIE)' > level2.html
 
 solve2.py:
 	cp solve.py solve2.py
@@ -90,7 +93,7 @@ wait:
 	snooze -H2
 
 tm1:
-	tmuxp load ../tm1.yaml
+	DAY=$(DAY) PART=1 tmuxp load ../tm.yaml
 
 tm2:
-	tmuxp load ../tm2.yaml
+	DAY=$(DAY) PART=2 tmuxp load ../tm.yaml

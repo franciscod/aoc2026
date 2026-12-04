@@ -1,4 +1,4 @@
-session_name: aoc2
+session_name: aoc-${DAY}-${PART}
 windows:
 - window_name: all
   layout: main-vertical
@@ -6,7 +6,8 @@ windows:
     main-pane-width: 90
   shell_command_before:
     - . ../venv/bin/activate
+    - PART=${PART}
   panes:
-    - make edit2
-    - make looptest2
-    - make loop2
+    - exec make edit$PART
+    - make looptest$PART
+    - make loop$PART
