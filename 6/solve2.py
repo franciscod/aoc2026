@@ -53,7 +53,7 @@ while True:
         core = list(nce)[0]
         depth[core] = d+1
         dsh[core] = d+1, 4
-        print(core)
+        # print(core)
         break
 
     d += 1
@@ -63,13 +63,6 @@ dcoords = {}
 at = {}
 
 ce = oce
-def profile(c):
-    p = list()
-    for n in ce[c]:
-        p.append(depth[n])
-
-    d, sh = dsh[c]
-    print(f"P: {c:4} --", d, sh, dcoords.get(c), list(sorted(p)), )
 
 nd = defaultdict(set)
 ndsh = defaultdict(set)
@@ -79,35 +72,26 @@ for n, d in depth.items():
     ndsh[d, sh].add(n)
 
 corners = ndsh[0, 2]
-print(corners)
+# print(corners)
 
-tl0 = list(sorted(corners))[0]
-tlr0 = list(sorted(ce[tl0]))[0]
-# tld = list(sorted(ce[tl]))[1]
-# print(f'{tl=}')
-# print(f'{tlr=}')
-# print(f'{tld=}')
+goal = 2026
+tli = 0
+tlri = 0
+# lucky for input? YES
+if len(ce) == 9:
+    goal = 7
+    # for tli in range(4):
+    #     for tlri in range(2):
+    tli = 2
+    tlri = 1
+
+tl0 = list(sorted(corners))[tli]
+tlr0 = list(sorted(ce[tl0]))[tlri]
 
 dcoords[tl0] = 0, 0
 dcoords[tlr0] = 0, 1
-# dcoords[tld] = 1, 0
 at[0,0] = tl0
 at[0,1] = tlr0
-# at[1,0] = tld
-
-# profile(tl)
-# profile(tlr)
-# profile(tld)
-
-# for d, ns in nd.items():
-#     print(d)
-#     if d > 0: break
-#     for n in ns:
-#         _, sh = dsh[n]
-#         if sh == 2:
-#             print(n)
-
-# pprint(nd)
 
 def ray(fromc, toc, phase):
     if phase == 0:
@@ -188,13 +172,24 @@ coords = {}
 coords[1] = 47,30
 coords[2] = 29,59
 coords[3] = 56,35
+if goal == 7:
+    coords[1] = 11,20
+    coords[2] = 10,22
+    coords[3] = 12,20
+    #, then the light with ID 7 would end up at coordinates 12,22.
 
-
+dxs = set()
+dys = set()
 for c, (y ,x) in dcoords.items():
     if c in coords:
         print (c, y, x, coords[c])
-        print(y - coords[c][0])
-        print(x - coords[c][1])
-y, x = dcoords[2026]
-print(y+20, x+26)
+        dy = (y - coords[c][0])
+        dx = (x - coords[c][1])
+        dys.add(dy)
+        dxs.add(dx)
+
+print(len(dys), len(dxs))
+
+y, x = dcoords[goal]
+print(y - list(dys)[0], x - list(dxs)[0])
 
