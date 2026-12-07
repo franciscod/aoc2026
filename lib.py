@@ -17,7 +17,7 @@ from operator import add, mul
 from parse import parse
 
 from sympy.solvers import solve
-from sympy import Symbol
+from sympy import Symbol, Eq
 from sympy.core.numbers import Integer
 
 import numpy as np
