@@ -33,7 +33,7 @@ def inbounds(p, lb, ub):
 
     return (ly <= py < uy) and (lx <= px < ux)
 
-def readmp(lines):
+def readmp(lines, keepdot=False):
     rows = 0
     cols = 0
     m = {}
@@ -43,7 +43,7 @@ def readmp(lines):
         rows = y+1
         for x, c in enumerate(line):
             cols = x+1
-            if c == '.':
+            if c == '.' and not keepdot:
                 continue
             m[y,x] = c
             rm[c].add((y, x))
