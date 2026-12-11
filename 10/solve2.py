@@ -1,4 +1,8 @@
 from lib import *
+import heapq
+
+BIG = 10**40
+
 # import networkx as nx
 sys.setrecursionlimit(2999)
 
@@ -34,86 +38,62 @@ def solr(rn):
         gs.add(g)
 
 
-    # sdist = {}
-    # sgold = {}
-    # for g in gs:
-    #     nf = set()
-    #     nf.add((g, 0))
-    #     while nf:
-    #         f = nf
-    #         nf = set()
-    #         while f:
-    #             p, d = f.pop()
-    #             if p in sdist:
-    #                 continue
-    #             sdist[p] = d
-    #             for n in neighs(p, nd4a):
-    #                 c = mp.get(n, '.')
-    #                 if c != '#':
-    #                     nf.add((n, d+1))
-
-    # for b in bs:
-    #     f = set()
-    #     seen = set()
-    #     f.add((b, sdist[b]))
-    #     while f:
-    #         p, d = f.pop()
-    #         sgold[p] = True
-    #         for n in neighs(p, nd4a):
-    #             nd = sdist.get(n, -1)
-    #             if nd == d-1:
-    #                 f.add((n, nd))
-
-    #     print(sdist[g])
-    #     for p in sgold:
-    #         mp[p] = ':'
-
-    # printmp(mp, rows, cols)
-
-
+    sdist = {}
     nf = set()
-    dist = {}
+    for g in gs:
+        nf.add((g, 0))
+    while nf:
+        f = nf
+        nf = set()
+        while f:
+            p, d = f.pop()
+            if p in sdist:
+                continue
+            sdist[p] = d
+            for n in neighs(p, nd4a):
+                c = mp.get(n, '.')
+                if c != '#':
+                    nf.add((n, d+1))
+
 
     ibs = tuple(sorted(bs))
     igs = tuple(sorted(gs))
-    nf = list()
-    nf.append((0, igs))
-    while nf:
-        f = list(sorted(nf))
-        nf = list()
-        while f:
-            dis, bs = f.pop()
-            print(dis, bs)
-            # print(w, dis, bs)
-            if bs in dist:
-                continue
-            if bs == ibs:
-                return dis
-            # print(dis, bs)
-            dist[bs] = dis
-            random.shuffle(nd4a)
-            for d in nd4a:
-                dnbs = []
-                dy, dx = d
-                for b in bs:
-                    cand = [b] + list(neighs(b, nd4a))
-                    bcs = []
-                    for c in cand:
-                        cy, cx = c
-                        ny, nx = cy+dy, cx+dx
-                        n = ny, nx
-                        if mp.get(n, ' ') == '#':
-                            n = c
-                        if n == b:
-                            bcs.append(c)
-                    dnbs.append(bcs)
-                # print(d, dnbs)
-                for nbs in product(*dnbs):
-                    cnbs = tuple(sorted(nbs))
-                    if cnbs not in dist:
-                        nf.append((dis+1, cnbs))
 
-    return dist[ibs]
+    def score(state):
+        return max((sdist[p] for p in state), default=0)
+
+    pq = [(score(ibs), 0, ibs)]
+    dist = {ibs: 0}
+    while pq:
+        _, dis, cur = heapq.heappop(pq)
+        if dis > dist.get(cur, BIG):
+            continue
+
+        if cur == igs:
+            return dis
+
+        for dy, dx in nd4a:
+            nxt = []
+            possible = True
+            for cy, cx in cur:
+                ny, nx = cy + dy, cx + dx
+                n = ny, nx
+                if mp.get(n, ' ') == '#':
+                    n = cy, cx
+                if n not in sdist:
+                    possible = False
+                    break
+                nxt.append(n)
+            if not possible:
+                continue
+
+            cnbs = tuple(sorted(nxt))
+            ndis = dis + 1
+            if ndis < dist.get(cnbs, BIG):
+                dist[cnbs] = ndis
+                heapq.heappush(pq, (ndis + score(cnbs), ndis, cnbs))
+
+    return -1
 
 p = 1
 for rn, _ in enumerate(regions):
